@@ -16,7 +16,9 @@ The multi-agent RL method used here can be categorized as a version of a centera
 
 The environment used here is a modified version of the [multi-agent-trains-env](https://github.com/nima-siboni/multi-agent-trains-env) which is an environment developed to be specifically RL-friendly.
 
-The major introduced modification concerns the reward engineering. In the original implementation, both of the agents receive a large negative reward as soon as a conflict happens. With a slight modification, here only the agent which enters into a currently occupied track receives the negative reward. Also the magnitude of the reward is larger if the low-priority train blocks the way for the high-priority train. 
+The major introduced modification concerns the reward engineering. In the original implementation, both of the agents receive a large negative reward as soon as a conflict happens. With a slight modification, here only the agent which enters into a currently occupied track receives the negative reward. Also the magnitude of the reward is larger if the low-priority train blocks the way for the high-priority train.
+
+> **Note**: the current code applies the asymmetric conflict penalty based on which train is ahead, not which is the lower-priority blocker — see the `FIXME` in `src/commarl/env.py::_conflict_penalty`. The behavior is preserved from the original codebase pending a tuning pass.
 
 For simplicity, I have considered only two trains.
 
@@ -52,7 +54,16 @@ This makes sense for the train system, as if a technical problem leads to a lets
 
 * It is very interesting to figure out what agents have learned to communicate. Can all the communication networks be replaced by only one communication network, given that the system is homogeneous enough?
 
-* Coding: a cleaner separation of the sub-networks of each agent, by explicit separation of the different networks (partially done in ```agent-under-construction.py```
+
+## Project layout
+
+```
+src/commarl/        # the package (env, models, train, simulate, render, cli)
+tests/              # pytest suite (env API, rewards, model shapes, smoke train)
+legacy/             # original TF/Keras implementation, kept for reference
+performance-and-animations/   # GIFs and training log from the original run
+statics/            # architecture diagrams referenced below
+```
 
 
 ## The MARL approach
@@ -98,11 +109,35 @@ This new architecture requires that the communication networks are exchanged be
 To be filled.
 
 
-## How to use 
+## How to use
 
-To be filled in details, but the short version is:
+Install (uses [`uv`](https://github.com/astral-sh/uv)):
 
-Run ```learn-and-experience.py``` for the agents to learn, and ```simulate.py``` to run simulations for the random, the greedy, and trained agents! Both of the scripts are well-commented. 
+```bash
+uv sync
+```
+
+Train both agents and write checkpoints to `runs/checkpoints/`:
+
+```bash
+uv run commarl train
+```
+
+Run a single episode under the trained / random / forward-only policy, optionally rendering:
+
+```bash
+uv run commarl simulate --mode trained --checkpoint <round> --render
+uv run commarl simulate --mode random  --render
+uv run commarl simulate --mode forward --render
+```
+
+Run the tests:
+
+```bash
+uv run pytest
+```
+
+The original TF/Keras scripts (`learn-and-experience.py`, `simulator.py`, ...) are preserved under `legacy/` as a reference.
 
 ## References
 
